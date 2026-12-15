@@ -23,7 +23,7 @@ setup(
         ],
     },
     entry_points={
-        'console_scripts': [
+        'console_scripts': [ 'turtle_controller = packet.turtle_controller:main'
         ],
     },
 )
