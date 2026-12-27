@@ -13,13 +13,23 @@ class TurtleSpawner(Node):
 
         self.client = self.create_client(Spawn, '/spawn')
 
+        
         qos = QoSProfile(depth=10,durability=QoSDurabilityPolicy.TRANSIENT_LOCAL)
 
         while self.client.wait_for_service(timeout_sec=1.0) is False:
                     self.get_logger().info('Waiting for the spawn service...')
 
-        self.timer = self.create_timer(1.0, self.send_request)
 
+        self.declare_parameter('spawn_frequency', 1.0)
+        self.declare_parameter('turtle_name_prefix', 'turtle')
+
+        spawn_frequency = self.get_parameter('spawn_frequency').value
+        self.turtle_name_prefix = self.get_parameter('turtle_name_prefix').value
+
+        self.timer = self.create_timer(1.0 / spawn_frequency, self.send_request)
+
+
+        
 
 
         self.publisher = self.create_publisher(TurtleArray, 'alive_turtles', qos)
@@ -89,7 +99,7 @@ class TurtleSpawner(Node):
         y = random.uniform(0.0, 11.0)
         theta = random.uniform(0.0, 6.28)
         self.counter += 1
-        name = f'turtle{self.counter}'
+        name = f'{self.turtle_name_prefix}{self.counter}'
         
         self.req.x =x
         self.req.y = y

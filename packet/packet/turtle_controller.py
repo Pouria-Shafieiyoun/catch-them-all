@@ -10,7 +10,7 @@ from interface.srv import CatchTurtle
 
 class TurtleController(Node):
     def __init__(self) :
-        super().__init__('controller')
+        super().__init__('turtle_controller')
 
 
         qos = QoSProfile(depth=10,durability=QoSDurabilityPolicy.TRANSIENT_LOCAL)
@@ -20,11 +20,16 @@ class TurtleController(Node):
         self.linear_velocity = None
         self.angular_velocity = None
 
-        self.declare_parameter('target_x', None)
-        self.declare_parameter('target_y', None)
+        self.target_x = None
+        self.target_y = None
+        self.target_name = None
+        
 
-        self.target_x = self.get_parameter('target_x').value
-        self.target_y = self.get_parameter('target_y').value
+        self.declare_parameter('catch_closest_turtle_first', True)
+        self.catch_closest = self.get_parameter('catch_closest_turtle_first').value
+
+        
+        
 
         self.pose_subscriber = self.create_subscription(Pose, '/turtle1/pose', self.pose_callback, 10)
         self.get_logger().info('Subscriber_Controller Node has been started.')
@@ -64,14 +69,23 @@ class TurtleController(Node):
 
         
     def call_intercept(self, msg: TurtleArray):
-        """Nimmt die erste Schildkröte aus der Liste als neues Ziel."""
+        """Nimmt die näheste Schildkröte aus der Liste als neues Ziel."""
         if not msg.turtles:
             self.target_x = None
             self.target_y = None
             self.target_name = None
             return
+        ziel = None
+        kleinster_abstand = None
+        if self.catch_closest:
+            for turtle in msg.turtles:
+                abstand = self.compute_distance(turtle.x,turtle.y)
+                if kleinster_abstand is None or abstand < kleinster_abstand :
+                    kleinster_abstand = abstand
+                    ziel  = turtle
+        else:
+            ziel = msg.turtles[0]
 
-        ziel = msg.turtles[0]
         self.target_x = ziel.x
         self.target_y = ziel.y
         self.target_name = ziel.name
@@ -82,13 +96,13 @@ class TurtleController(Node):
         self.x,self.y,self.theta, self.linear_velocity, self.angular_velocity = msg.x, msg.y, msg.theta, msg.linear_velocity, msg.angular_velocity
 
 
-    def compute_distance(self):
+    def compute_distance(self,target_x, target_y):
         """diese Mthode berechnet den Abstand zwischen Turtle1 und dem Zielpunkt (target_x, target_y), Bneutze dabei Pythagoras"""
         
         if self.x is None or self.y is None:
             return None
         
-        return ((self.x - self.target_x) ** 2 + (self.y - self.target_y) ** 2) ** 0.5
+        return ((self.x - target_x) ** 2 + (self.y - target_y) ** 2) ** 0.5
 
     
 
@@ -114,7 +128,7 @@ class TurtleController(Node):
         """diese Methode liefert die Speeds (linear.x, angular.z) """
 
         verstaerkung = 2
-        self.linear_speed = verstaerkung * self.compute_distance()
+        self.linear_speed = verstaerkung * self.compute_distance(self.target_x, self.target_y)
         self.angular_speed = verstaerkung * self.normalize_angle(self.compute_angle() - self.theta)
         return self.linear_speed, self.angular_speed
 
@@ -127,7 +141,7 @@ class TurtleController(Node):
         if self.target_x is None or self.target_y is None:
                 return 
 
-        distance = self.compute_distance()
+        distance = self.compute_distance(self.target_x, self.target_y)
 
         if distance < 0.1 and not self.catch_pending:
             self.catch_pending = True
@@ -155,7 +169,7 @@ class TurtleController(Node):
 def main(args=None):
     rclpy.init(args=args)
     node = TurtleController()
-    node.call_intercept
+
     rclpy.spin(node)
     
     rclpy.shutdown()
