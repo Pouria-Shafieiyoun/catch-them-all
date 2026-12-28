@@ -6,7 +6,11 @@
 > a launch file with YAML-based parameters, and a configurable target-selection
 > strategy (nearest vs. oldest turtle).
 
-![Demo](docs/demo.gif)
+
+
+https://github.com/user-attachments/assets/1a325f1a-773f-47b9-b737-39f6b989eacf
+
+
 
 ## What it does
 
