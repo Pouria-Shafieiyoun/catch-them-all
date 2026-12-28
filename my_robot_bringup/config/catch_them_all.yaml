@@ -1,6 +1,6 @@
 /turtle_spawner:
   ros__parameters:
-    spawn_frequency: 0.2
+    spawn_frequency: 0.7
     turtle_name_prefix: "turtle"
 
 /turtle_controller:
