@@ -78,7 +78,7 @@ sudo apt install ros-jazzy-turtlesim
 ```bash
 mkdir -p ~/ros2_ws/src
 cd ~/ros2_ws/src
-git clone <repository-url>
+git clone https://github.com/Pourish/catch-them-all.git
 cd ~/ros2_ws
 source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install
