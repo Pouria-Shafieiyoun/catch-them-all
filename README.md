@@ -1,7 +1,10 @@
 # Catch Them All
 
-A ROS 2 project in which an autonomous "hunter" turtle chases and catches turtles
-that spawn at random positions in the Turtlesim simulator.
+> **Note:** This project is based on an exercise from a ROS 2 course.
+> The implementation is my own, and I added the following beyond the course scope:
+> QoS profiles (`TRANSIENT_LOCAL`) for late-joining subscribers,
+> a launch file with YAML-based parameters, and a configurable target-selection
+> strategy (nearest vs. oldest turtle).
 
 ![Demo](docs/demo.gif)
 
