@@ -1,11 +1,12 @@
 import math
-from rclpy.qos import QoSProfile, QoSDurabilityPolicy
+
+from geometry_msgs.msg import Twist
+from interface.msg import TurtleArray
+from interface.srv import CatchTurtle
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import QoSDurabilityPolicy, QoSProfile
 from turtlesim.msg import Pose
-from geometry_msgs.msg import Twist
-from interface.msg import Turtle, TurtleArray
-from interface.srv import CatchTurtle
 
 
 class TurtleController(Node):
