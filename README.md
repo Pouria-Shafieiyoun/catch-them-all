@@ -15,15 +15,17 @@ The caught turtle is then removed from the simulation and from the list.
 
 Three nodes communicate over topics and services:
 
-```
-                    /alive_turtles (TurtleArray)
-turtle_spawner ──────────────────────────────────> turtle_controller
-      ▲                                                     │
-      │              /catch_turtle (CatchTurtle)            │
-      └─────────────────────────────────────────────────────┘
-      │
-      │ /spawn, /kill                /turtle1/pose, /turtle1/cmd_vel
-      └──────────> turtlesim_node <──────────────────────────┘
+```mermaid
+graph LR
+    S[turtle_spawner]
+    C[turtle_controller]
+    T[turtlesim_node]
+
+    S -->|/alive_turtles| C
+    C -->|/catch_turtle| S
+    S -->|/spawn, /kill| T
+    T -->|/turtle1/pose| C
+    C -->|/turtle1/cmd_vel| T
 ```
 
 | Node | Role |
