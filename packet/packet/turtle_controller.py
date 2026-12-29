@@ -10,6 +10,7 @@ from turtlesim.msg import Pose
 
 
 class TurtleController(Node):
+
     def __init__(self):
         super().__init__('turtle_controller')
 
@@ -39,17 +40,17 @@ class TurtleController(Node):
 
         self.subscribe_alive_turtle = self.create_subscription(
             TurtleArray, '/alive_turtles', self.call_intercept, qos)
-        self.get_logger().info('i can see now the alive turtles via subsriber of alive_turtles')
+        self.get_logger().info('i can see now the alive turtles via subscriber of alive_turtles')
 
         self.client_ = self.create_client(CatchTurtle, '/catch_turtle')
         while not self.client_.wait_for_service(timeout_sec=0.5):
-            self.get_logger().info('server is not avaible, waiting again...')
+            self.get_logger().info('server is not available, waiting again...')
 
         self.req = CatchTurtle.Request()
         self.catch_pending = False
 
     def send_req(self):
-        """hier muss die Anfrage an Server gesendet werden"""
+        """Send the catch request for the current target to the spawner."""
         name_of_turtle = self.target_name
         self.req.name = name_of_turtle
         self.future = self.client_.call_async(self.req)
@@ -59,13 +60,13 @@ class TurtleController(Node):
         self.catch_pending = False
         try:
             response = future.result()
-            situaion = response.success
-            self.get_logger().info(f'Catching was {situaion}')
+            situation = response.success
+            self.get_logger().info(f'Catching was {situation}')
         except Exception as e:
             self.get_logger().error(f'Catch failed: {e}')
 
     def call_intercept(self, msg: TurtleArray):
-        """Nimmt die näheste Schildkröte aus der Liste als neues Ziel."""
+        """Pick the next target turtle from the list of living turtles."""
         if not msg.turtles:
             self.target_x = None
             self.target_y = None
@@ -88,26 +89,25 @@ class TurtleController(Node):
 
     def pose_callback(self, msg: Pose):
 
-        self.x, self.y, self.theta, self.linear_velocity, self.angular_velocity = msg.x, msg.y, msg.theta, msg.linear_velocity, msg.angular_velocity
+        self.x, self.y, self.theta = msg.x, msg.y, msg.theta
+        self.linear_velocity, self.angular_velocity = msg.linear_velocity, msg.angular_velocity
 
     def compute_distance(self, target_x, target_y):
-        """diese Mthode berechnet den Abstand zwischen Turtle1 und dem Zielpunkt (target_x, target_y), Bneutze dabei Pythagoras"""
-
+        """Return the distance from turtle1 to the given target point."""
         if self.x is None or self.y is None:
             return None
 
         return ((self.x - target_x) ** 2 + (self.y - target_y) ** 2) ** 0.5
 
     def compute_angle(self):
-        """diese Methode berechnet den Winkel zwischen Turtle1 und dem Zielpunkt (target_x, target_y)"""
-
+        """Return the heading from turtle1 to the current target."""
         if self.x is None or self.y is None:
             return None
 
         return math.atan2(self.target_y - self.y, self.target_x - self.x)
 
     def normalize_angle(self, angle):
-        """Holt einen Winkel in den Bereich [-pi, pi] zurück."""
+        """Wrap an angle into the range [-pi, pi]."""
         while angle > math.pi:
             angle -= 2 * math.pi
         while angle < -math.pi:
@@ -115,16 +115,14 @@ class TurtleController(Node):
         return angle
 
     def compute_speeds(self):
-        """diese Methode liefert die Speeds (linear.x, angular.z) """
-
+        """Return linear and angular velocity for the current target."""
         verstaerkung = 2
         self.linear_speed = verstaerkung * self.compute_distance(self.target_x, self.target_y)
         self.angular_speed = verstaerkung * self.normalize_angle(self.compute_angle() - self.theta)
         return self.linear_speed, self.angular_speed
 
     def publish_speeds(self):
-        """diese Methode publisht die Geschwindigkeit an Turtle1"""
-
+        """Publish the velocity command for turtle1."""
         if self.x is None or self.y is None:
             return
 

@@ -10,7 +10,6 @@ from turtlesim.srv import Kill, Spawn
 
 class TurtleSpawner(Node):
 
-
     def __init__(self):
         super().__init__('turtle_spawner')
 
@@ -63,14 +62,13 @@ class TurtleSpawner(Node):
         self.publisher.publish(msg)
 
     def callback_catch_turtle(self, request, response):
-        self.get_logger().info(f"incoming request for the turtle with name{request.name}")
+        self.get_logger().info(f'incoming request for the turtle with name {request.name}')
         response.success = True if self.find_and_kill_turtle(request.name) else False
 
         return response
 
     def find_and_kill_turtle(self, name):
-        """diese Methode findet den Schildkröte und löscht aus der Liste und gleichzeitig ruft Kill bei trutlesim_node"""
-
+        """Remove the named turtle from the list and call the kill service."""
         for n in range(len(self.turtles)):
             if self.turtles[n].name == name:
                 self.kill_turtle(self.turtles[n].name)
@@ -78,8 +76,7 @@ class TurtleSpawner(Node):
                 return True
 
     def send_request(self):
-        """Diese Methode ruft den Spawn-Service auf, um eine neue Turtle zu erzeugen."""
-
+        """Call the spawn service to create a new turtle."""
         x = random.uniform(0.0, 11.0)
         y = random.uniform(0.0, 11.0)
         theta = random.uniform(0.0, 6.28)
@@ -96,8 +93,7 @@ class TurtleSpawner(Node):
         self.future.add_done_callback(lambda f: self.spawn_callback(f, x, y, name))
 
     def spawn_callback(self, future, x, y, name):
-        """Diese Methode wird aufgerufen, wenn der Spawn-Service eine Antwort zurückgibt."""
-
+        """Handle the response of the spawn service."""
         try:
             response = future.result()
             t = Turtle()
